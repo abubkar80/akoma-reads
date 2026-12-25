@@ -1,0 +1,10 @@
+{
+  "day": 1,
+  "language": "en",
+  "note": "Team-written sample for development only. Not Akoma 90 content.",
+  "sound": "s",
+  "activities": [
+    { "type": "listen", "prompt": "Listen to the sound", "audio": null },
+    { "type": "match-picture", "prompt": "Tap the picture that starts with this sound", "choices": ["sun", "cup", "dog"], "answer": "sun" }
+  ]
+}
