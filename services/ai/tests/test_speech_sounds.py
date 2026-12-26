@@ -1,12 +1,14 @@
+import os
+os.environ.setdefault("SUPABASE_JWT_SECRET", "test-secret")
 from fastapi.testclient import TestClient
-
+from test_auth_mastery import token
 from main import app
-
 client = TestClient(app)
+HEADERS = {"Authorization": f"Bearer {token(['caregiver'])}"}
 
 
 def test_list_speech_test_sounds_returns_initial_set():
-    response = client.get("/speech/test-sounds")
+    response = client.get("/speech/test-sounds", headers=HEADERS)
     assert response.status_code == 200
 
     data = response.json()
@@ -27,7 +29,7 @@ def test_list_speech_test_sounds_returns_initial_set():
 
 def test_list_speech_test_sounds_filters_by_valid_language():
     for language in ("en", "tw", "ga"):
-        response = client.get("/speech/test-sounds", params={"language": language})
+        response = client.get("/speech/test-sounds", params={"language": language}, headers=HEADERS)
         assert response.status_code == 200
         sounds = response.json()["sounds"]
         assert len(sounds) == 6
@@ -35,5 +37,5 @@ def test_list_speech_test_sounds_filters_by_valid_language():
 
 
 def test_list_speech_test_sounds_rejects_unsupported_language():
-    response = client.get("/speech/test-sounds", params={"language": "fr"})
+    response = client.get("/speech/test-sounds", params={"language": "fr"}, headers=HEADERS)
     assert response.status_code == 422
