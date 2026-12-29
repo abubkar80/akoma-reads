@@ -57,3 +57,15 @@ must never block lesson progress or stars.
 3. Set `SUPABASE_JWT_SECRET`, `AI_SERVICE_TOKEN`, `ALLOWED_ORIGINS` in the
    host secret store only — never in git.
 4. Privacy scan: no Akoma content, child data, or secrets in the diff.
+
+## Content packs (0003, 2026-12-29)
+- A pack pins exact lesson versions + payload SHA-256 per item
+  (`services/ai/content_pack.py`, canonical NFC JSON, deterministic manifest hash).
+- `sample` packs require `expires_at` and can never validate as `pilot`;
+  `pilot`/`approved` packs contain only `native_approved` items with a named
+  reviewer. Tampered payload, duplicate day, expired pack, and non-monotonic
+  version are rejected. Rollback = republish a higher version.
+- `POST /content/packs/validate` (reviewer/admin/service) returns the manifest;
+  host signing of `manifest_sha256` is a deployment key operation, not in git.
+- Migration `0003_content_packs.sql` mirrors the rules in Postgres/RLS.
+  Not applied to scenario/production Supabase until RLS tests run there.

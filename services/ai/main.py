@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from auth import Principal, require_principal, require_roles
+from content_pack import ContentPack, verify_pack
 from mastery import PracticePlan, SoundStat, practice_plan
 from speech_sounds import LanguageCode, SpeechTestSoundsResponse, get_speech_test_sounds
 
@@ -100,3 +101,12 @@ class PracticeIn(BaseModel):
 def make_practice_plan(body: PracticeIn, principal: Principal = Depends(require_principal)):
     require_roles(principal, "caregiver", "reviewer", "admin")
     return practice_plan(body.stats, body.limit)
+
+
+@app.post("/content/packs/validate")
+def validate_pack(pack: ContentPack, principal: Principal = Depends(require_principal)):
+    require_roles(principal, "reviewer", "admin", "service")
+    try:
+        return verify_pack(pack)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
